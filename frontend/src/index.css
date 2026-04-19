@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white font-semibold px-6 py-3 rounded-xl
+           hover:bg-primary-dark active:scale-95 transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-glow;
+  }
+  .btn-outline {
+    @apply border-2 border-primary text-primary font-semibold px-6 py-3 rounded-xl
+           hover:bg-primary hover:text-white transition-all duration-200 active:scale-95;
+  }
+  .btn-ghost {
+    @apply text-dark font-medium px-4 py-2 rounded-xl
+           hover:bg-gray-100 transition-all duration-200 active:scale-95;
+  }
+  .card {
+    @apply bg-white rounded-2xl shadow-card p-6 transition-all duration-300;
+  }
+  .card-hover {
+    @apply card hover:shadow-float hover:-translate-y-1;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 bg-white
+           focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary
+           transition-all duration-200 text-dark placeholder-gray-400 font-body;
+  }
+  .badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold;
+  }
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400
+           hover:bg-dark-lighter hover:text-white transition-all duration-200
+           cursor-pointer font-medium;
+  }
+  .sidebar-item.active {
+    @apply bg-primary/20 text-primary border border-primary/30;
+  }
+  .page-enter {
+    @apply animate-fade-in;
+  }
+  .skeleton {
+    @apply bg-gray-200 rounded-xl animate-pulse;
+  }
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.food-card-img {
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border-radius: 12px 12px 0 0;
+}
+
+.order-timeline-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  background: white;
+  position: relative;
+  z-index: 1;
+}
+.order-timeline-line {
+  width: 2px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.3;
+}

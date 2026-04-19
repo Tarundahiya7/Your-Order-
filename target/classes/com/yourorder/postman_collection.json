@@ -1,0 +1,293 @@
+{
+  "info": {
+    "name": "YourOrder API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",      "value": "http://localhost:8080/api/v1" },
+    { "key": "token",         "value": "" },
+    { "key": "restaurantId",  "value": "" },
+    { "key": "tableId",       "value": "" },
+    { "key": "orderId",       "value": "" },
+    { "key": "menuItemId",    "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Owner\",\n  \"email\": \"owner@test.com\",\n  \"password\": \"Test@1234\",\n  \"role\": \"RESTAURANT_OWNER\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('token', json.data.accessToken);",
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "pm.test('Has token', () => pm.expect(json.data.accessToken).to.be.a('string'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"owner@test.com\",\n  \"password\": \"Test@1234\"\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('token', json.data.accessToken);",
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Has token', () => pm.expect(json.data.accessToken).to.be.a('string'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Guest Login",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/guest"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('token', json.data.accessToken);",
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('isGuest', () => pm.expect(json.data.user.name).to.equal('Guest'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Has email', () => pm.expect(pm.response.json().data.email).to.be.a('string'));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "item": [
+        {
+          "name": "Create Table",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/tables",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"tableId\": \"T-01\",\n  \"tableNumber\": 1,\n  \"capacity\": 4\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('tableId', json.data.tableId);",
+                "pm.test('Has QR URL', () => pm.expect(json.data.qrCodeUrl).to.be.a('string'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Scan QR",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/scan/{{restaurantId}}/T-01"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Table resolved', () => pm.expect(pm.response.json().data.tableId).to.equal('T-01'));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "item": [
+        {
+          "name": "Create Menu",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/menus/manage",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"name\": \"Classic Burger\",\n      \"description\": \"Beef patty with lettuce and tomato\",\n      \"price\": 8.99,\n      \"category\": \"MAIN_COURSE\",\n      \"available\": true,\n      \"prepTimeMinutes\": 12\n    },\n    {\n      \"name\": \"Truffle Fries\",\n      \"description\": \"Fries with truffle oil\",\n      \"price\": 5.99,\n      \"category\": \"SIDE\",\n      \"available\": true,\n      \"prepTimeMinutes\": 8\n    },\n    {\n      \"name\": \"Cola\",\n      \"price\": 1.99,\n      \"category\": \"BEVERAGE\",\n      \"available\": true\n    }\n  ]\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('menuItemId', json.data.items[0].itemId);",
+                "pm.test('Has items', () => pm.expect(json.data.items.length).to.be.above(0));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Public Menu",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/restaurants/{{restaurantId}}/menu"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Menu is active', () => pm.expect(pm.response.json().data.active).to.be.true);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Menu Items Filtered",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/restaurants/{{restaurantId}}/menu/items?category=MAIN_COURSE&available=true&sortBy=price&sortDir=asc",
+              "query": [
+                { "key": "category",  "value": "MAIN_COURSE" },
+                { "key": "available", "value": "true" },
+                { "key": "sortBy",    "value": "price" },
+                { "key": "sortDir",   "value": "asc" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Paginated', () => pm.expect(pm.response.json().data).to.have.property('content'));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Place Order",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/orders",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"tableId\": \"T-01\",\n  \"specialInstructions\": \"No nuts please\",\n  \"items\": [\n    {\n      \"menuItemId\": \"{{menuItemId}}\",\n      \"quantity\": 2,\n      \"notes\": \"No onions\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "var json = pm.response.json();",
+                "pm.collectionVariables.set('orderId', json.data.id);",
+                "pm.test('Status is PENDING', () => pm.expect(json.data.status).to.equal('PENDING'));",
+                "pm.test('Total is calculated', () => pm.expect(json.data.totalPrice).to.be.above(0));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Confirm Order",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/orders/restaurant/{{restaurantId}}/{{orderId}}/status",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"CONFIRMED\" }"
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('CONFIRMED', () => pm.expect(pm.response.json().data.status).to.equal('CONFIRMED'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/orders/my",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Has content', () => pm.expect(pm.response.json().data.content).to.be.an('array'));"
+              ]
+            }
+          }]
+        }
+      ]
+    }
+  ]
+}
